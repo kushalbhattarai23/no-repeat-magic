@@ -1,13 +1,15 @@
 import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Grid3X3, RotateCcw } from "lucide-react";
+import { toast } from "@/hooks/use-toast";
 
 type BingoCard = number[][];
 
-const generateBingoCard = (): BingoCard => {
-  const numbers: number[] = [];
-  const pool = Array.from({ length: 50 }, (_, i) => i + 1);
+const generateBingoCard = (maxNumber: number): BingoCard => {
+  const pool = Array.from({ length: maxNumber }, (_, i) => i + 1);
   
   // Shuffle and pick 25 numbers
   for (let i = pool.length - 1; i > 0; i--) {
@@ -28,14 +30,32 @@ const generateBingoCard = (): BingoCard => {
 
 const BingoCardGenerator = () => {
   const [cards, setCards] = useState<BingoCard[]>([]);
+  const [cardCount, setCardCount] = useState<number>(20);
+  const [maxNumber, setMaxNumber] = useState<number>(50);
 
   const generateCards = useCallback(() => {
+    if (maxNumber < 25) {
+      toast({
+        title: "Invalid Range",
+        description: "Maximum number must be at least 25 for a 5×5 bingo card.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (cardCount < 1) {
+      toast({
+        title: "Invalid Count",
+        description: "Please enter at least 1 card to generate.",
+        variant: "destructive",
+      });
+      return;
+    }
     const newCards: BingoCard[] = [];
-    for (let i = 0; i < 20; i++) {
-      newCards.push(generateBingoCard());
+    for (let i = 0; i < cardCount; i++) {
+      newCards.push(generateBingoCard(maxNumber));
     }
     setCards(newCards);
-  }, []);
+  }, [cardCount, maxNumber]);
 
   const handleReset = () => {
     setCards([]);
@@ -50,15 +70,45 @@ const BingoCardGenerator = () => {
             Bingo Card Generator
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Generate 20 unique 5×5 bingo cards with numbers 1-50
+            Generate unique 5×5 bingo cards with custom settings
           </p>
         </div>
+
+        {/* Settings */}
+        <Card className="max-w-md mx-auto">
+          <CardContent className="pt-6">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="cardCount">Number of Cards</Label>
+                <Input
+                  id="cardCount"
+                  type="number"
+                  min={1}
+                  value={cardCount}
+                  onChange={(e) => setCardCount(parseInt(e.target.value, 10) || 1)}
+                  className="text-center text-lg"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="maxNumber">Max Number (1 to X)</Label>
+                <Input
+                  id="maxNumber"
+                  type="number"
+                  min={25}
+                  value={maxNumber}
+                  onChange={(e) => setMaxNumber(parseInt(e.target.value, 10) || 25)}
+                  className="text-center text-lg"
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Action Buttons */}
         <div className="flex justify-center gap-3">
           <Button onClick={generateCards} className="h-14 px-8 text-lg">
             <Grid3X3 className="mr-2 h-5 w-5" />
-            Generate 20 Cards
+            Generate {cardCount} Card{cardCount !== 1 ? "s" : ""}
           </Button>
           <Button
             onClick={handleReset}
@@ -100,7 +150,7 @@ const BingoCardGenerator = () => {
 
         {cards.length === 0 && (
           <div className="text-center py-12 text-muted-foreground">
-            Click "Generate 20 Cards" to create bingo cards
+            Click "Generate" to create bingo cards
           </div>
         )}
       </div>

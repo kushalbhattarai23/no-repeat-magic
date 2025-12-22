@@ -115,15 +115,20 @@ const RandomNumberGenerator = () => {
         </Card>
 
         {/* Current Number Display */}
-        <Card className="border-2 border-primary/20">
-          <CardContent className="py-8">
-            <div className="text-center">
+        <Card className="border-2 border-primary/20 bg-gradient-to-br from-background to-muted/30">
+          <CardContent className="py-12">
+            <div className="flex justify-center items-center">
               {currentNumber !== null ? (
-                <span className="text-7xl font-bold text-primary sm:text-8xl">
-                  {currentNumber}
-                </span>
+                <div
+                  key={currentNumber}
+                  className="raffle-ball animate-ball-reveal"
+                >
+                  <span className="relative z-10 text-5xl sm:text-6xl font-bold text-white drop-shadow-lg">
+                    {currentNumber}
+                  </span>
+                </div>
               ) : (
-                <span className="text-4xl text-muted-foreground">
+                <span className="text-2xl sm:text-3xl text-muted-foreground">
                   Press Draw to begin
                 </span>
               )}
@@ -166,18 +171,18 @@ const RandomNumberGenerator = () => {
             </CardHeader>
             <CardContent>
               <div className="flex flex-wrap gap-2">
-                {drawnNumbers.map((num, index) => (
-                  <div
-                    key={`${num}-${index}`}
-                    className={`flex h-10 w-10 items-center justify-center rounded-full text-sm font-medium ${
-                      index === 0
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {num}
-                  </div>
-                ))}
+                {drawnNumbers.map((num, index) => {
+                  const colorIndex = num % 5;
+                  const ballClass = ["raffle-ball-b", "raffle-ball-i", "raffle-ball-n", "raffle-ball-g", "raffle-ball-o"][colorIndex];
+                  return (
+                    <div
+                      key={`${num}-${index}`}
+                      className={`raffle-ball-small ${ballClass} ${index === 0 ? "ring-2 ring-primary ring-offset-2" : ""}`}
+                    >
+                      {num}
+                    </div>
+                  );
+                })}
               </div>
             </CardContent>
           </Card>

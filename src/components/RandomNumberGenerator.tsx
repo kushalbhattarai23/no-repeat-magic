@@ -74,7 +74,7 @@ const RandomNumberGenerator = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background p-4 sm:p-8">
+    <div className="bg-background">
       <div className="mx-auto max-w-2xl space-y-6">
         {/* Header */}
         <div className="text-center">

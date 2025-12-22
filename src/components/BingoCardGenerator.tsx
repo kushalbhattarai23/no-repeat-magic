@@ -210,30 +210,30 @@ const BingoCardGenerator = () => {
         {cards.length > 0 && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {cards.map((card, cardIndex) => (
-              <Card key={cardIndex} className="overflow-hidden border">
-                <CardHeader className="py-2 px-3 border-b">
-                  <CardTitle className="text-sm font-medium text-center">
+              <Card key={cardIndex} className="overflow-hidden">
+                <CardHeader className="py-2 px-3 bg-muted">
+                  <CardTitle className="text-sm font-medium text-center text-foreground">
                     Card #{cardIndex + 1}
                   </CardTitle>
                 </CardHeader>
-
-                <CardContent className="p-3">
+                <CardContent className="p-3 bg-muted/30">
+                  {/* BINGO Header */}
                   <div className="grid grid-cols-5 gap-1 mb-1">
                     {["B", "I", "N", "G", "O"].map((letter) => (
                       <div
                         key={letter}
-                        className="flex h-8 items-center justify-center rounded-t border font-bold text-sm"
+                        className="flex h-8 items-center justify-center rounded-t font-bold text-sm bg-primary text-primary-foreground"
                       >
                         {letter}
                       </div>
                     ))}
                   </div>
-
+                  {/* Numbers Grid */}
                   <div className="grid grid-cols-5 gap-1">
                     {card.flat().map((num, cellIndex) => (
                       <div
                         key={cellIndex}
-                        className="flex h-10 w-full items-center justify-center border text-sm font-medium"
+                        className="flex h-10 w-full items-center justify-center text-sm font-medium rounded bg-background border border-border text-foreground"
                       >
                         {num}
                       </div>
@@ -244,9 +244,13 @@ const BingoCardGenerator = () => {
             ))}
           </div>
         )}
-
-      </div> {/* closes max-w-7xl */}
-    </div> {/* closes bg-background */}
+        {cards.length === 0 && (
+          <div className="text-center py-12 text-muted-foreground">
+            Click "Generate" to create bingo cards
+          </div>
+        )}
+      </div>
+    </div>
   );
 };
 

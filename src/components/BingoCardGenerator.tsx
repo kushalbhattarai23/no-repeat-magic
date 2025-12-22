@@ -3,8 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Grid3X3, RotateCcw } from "lucide-react";
+import { Grid3X3, RotateCcw, Download } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import jsPDF from "jspdf";
 
 type BingoCard = number[][];
 
@@ -60,6 +61,85 @@ const BingoCardGenerator = () => {
   const handleReset = () => {
     setCards([]);
   };
+
+  const downloadPDF = useCallback(() => {
+    if (cards.length === 0) {
+      toast({
+        title: "No Cards",
+        description: "Please generate cards first before downloading.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const pdf = new jsPDF("portrait", "mm", "a4");
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const margin = 10;
+    const cardWidth = 90;
+    const cardHeight = 65;
+    const cellSize = 12;
+    const cardsPerRow = 2;
+    const cardsPerCol = 4;
+    const cardsPerPage = cardsPerRow * cardsPerCol;
+
+    cards.forEach((card, cardIndex) => {
+      if (cardIndex > 0 && cardIndex % cardsPerPage === 0) {
+        pdf.addPage();
+      }
+
+      const pageCardIndex = cardIndex % cardsPerPage;
+      const col = pageCardIndex % cardsPerRow;
+      const row = Math.floor(pageCardIndex / cardsPerRow);
+
+      const startX = margin + col * (cardWidth + 5);
+      const startY = margin + row * (cardHeight + 5);
+
+      // Card border
+      pdf.setDrawColor(100, 100, 100);
+      pdf.setLineWidth(0.5);
+      pdf.rect(startX, startY, cardWidth, cardHeight);
+
+      // Card title
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "bold");
+      pdf.text(`Card #${cardIndex + 1}`, startX + cardWidth / 2, startY + 6, { align: "center" });
+
+      // BINGO header
+      const headers = ["B", "I", "N", "G", "O"];
+      pdf.setFontSize(10);
+      pdf.setFont("helvetica", "bold");
+      headers.forEach((letter, i) => {
+        const cellX = startX + 15 + i * cellSize;
+        const cellY = startY + 10;
+        pdf.setFillColor(59, 130, 246);
+        pdf.rect(cellX, cellY, cellSize, 8, "F");
+        pdf.setTextColor(255, 255, 255);
+        pdf.text(letter, cellX + cellSize / 2, cellY + 6, { align: "center" });
+      });
+
+      // Numbers grid
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+      pdf.setTextColor(0, 0, 0);
+      card.forEach((rowNums, rowIdx) => {
+        rowNums.forEach((num, colIdx) => {
+          const cellX = startX + 15 + colIdx * cellSize;
+          const cellY = startY + 18 + rowIdx * cellSize;
+          
+          pdf.setDrawColor(180, 180, 180);
+          pdf.rect(cellX, cellY, cellSize, cellSize);
+          pdf.text(String(num), cellX + cellSize / 2, cellY + 8, { align: "center" });
+        });
+      });
+    });
+
+    pdf.save(`bingo-cards-${cards.length}.pdf`);
+    toast({
+      title: "PDF Downloaded",
+      description: `${cards.length} bingo card(s) saved as PDF.`,
+    });
+  }, [cards]);
 
   return (
     <div className="bg-background">
@@ -118,6 +198,15 @@ const BingoCardGenerator = () => {
           >
             <RotateCcw className="mr-2 h-4 w-4" />
             Clear
+          </Button>
+          <Button
+            onClick={downloadPDF}
+            variant="secondary"
+            className="h-14 px-6"
+            disabled={cards.length === 0}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Download PDF
           </Button>
         </div>
 

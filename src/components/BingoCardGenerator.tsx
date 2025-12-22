@@ -211,21 +211,44 @@ const BingoCardGenerator = () => {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {cards.map((card, cardIndex) => (
               <Card key={cardIndex} className="overflow-hidden">
-                <CardHeader className="py-2 px-3 bg-primary/5">
-                  <CardTitle className="text-sm font-medium text-center">
+                <CardHeader className="py-2 px-3 bg-gradient-to-r from-[hsl(var(--bingo-b))] via-[hsl(var(--bingo-n))] to-[hsl(var(--bingo-o))]">
+                  <CardTitle className="text-sm font-medium text-center text-white">
                     Card #{cardIndex + 1}
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="p-2">
-                  <div className="grid grid-cols-5 gap-1">
-                    {card.flat().map((num, cellIndex) => (
+                <CardContent className="p-3 bg-muted/30">
+                  {/* BINGO Header */}
+                  <div className="grid grid-cols-5 gap-1 mb-1">
+                    {["B", "I", "N", "G", "O"].map((letter) => (
                       <div
-                        key={cellIndex}
-                        className="flex h-10 w-full items-center justify-center rounded bg-muted text-sm font-medium text-foreground"
+                        key={letter}
+                        className={`flex h-8 items-center justify-center rounded-t font-bold text-white text-sm
+                          ${letter === "B" ? "bg-[hsl(var(--bingo-b))]" : ""}
+                          ${letter === "I" ? "bg-[hsl(var(--bingo-i))]" : ""}
+                          ${letter === "N" ? "bg-[hsl(var(--bingo-n))]" : ""}
+                          ${letter === "G" ? "bg-[hsl(var(--bingo-g))]" : ""}
+                          ${letter === "O" ? "bg-[hsl(var(--bingo-o))]" : ""}
+                        `}
                       >
-                        {num}
+                        {letter}
                       </div>
                     ))}
+                  </div>
+                  {/* Numbers Grid */}
+                  <div className="grid grid-cols-5 gap-1">
+                    {card.flat().map((num, cellIndex) => {
+                      const colIndex = cellIndex % 5;
+                      const ballClass = ["bingo-ball-b", "bingo-ball-i", "bingo-ball-n", "bingo-ball-g", "bingo-ball-o"][colIndex];
+                      return (
+                        <div
+                          key={cellIndex}
+                          className={`bingo-ball h-10 w-full text-sm text-white animate-ball-pop ${ballClass}`}
+                          style={{ animationDelay: `${cellIndex * 20}ms` }}
+                        >
+                          {num}
+                        </div>
+                      );
+                    })}
                   </div>
                 </CardContent>
               </Card>

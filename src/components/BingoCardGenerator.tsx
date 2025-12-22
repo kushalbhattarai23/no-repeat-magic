@@ -248,5 +248,6 @@ const BingoCardGenerator = () => {
       </div> {/* closes max-w-7xl */}
     </div> {/* closes bg-background */}
   );
+};
 
 export default BingoCardGenerator;

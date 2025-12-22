@@ -103,3 +103,75 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+/* Bingo Ball Colors */
+:root {
+  --bingo-b: 217 91% 60%;  /* Blue */
+  --bingo-i: 142 76% 36%;  /* Green */
+  --bingo-n: 25 95% 53%;   /* Orange */
+  --bingo-g: 280 87% 65%;  /* Purple */
+  --bingo-o: 0 84% 60%;    /* Red */
+}
+
+/* Bingo Ball Animation */
+@keyframes ball-bounce {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes ball-spin {
+  0% {
+    transform: rotateY(0deg);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes ball-pop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.bingo-ball {
+  @apply relative rounded-full flex items-center justify-center font-bold shadow-lg;
+  background: radial-gradient(circle at 30% 30%, hsl(var(--ball-color) / 0.8), hsl(var(--ball-color)));
+  box-shadow: 
+    inset -4px -4px 8px hsl(var(--ball-color) / 0.3),
+    inset 4px 4px 8px hsl(0 0% 100% / 0.3),
+    0 4px 8px hsl(0 0% 0% / 0.2);
+}
+
+.bingo-ball::before {
+  content: '';
+  @apply absolute rounded-full;
+  width: 40%;
+  height: 20%;
+  top: 15%;
+  left: 20%;
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.6), transparent);
+  border-radius: 50%;
+}
+
+.bingo-ball-b { --ball-color: var(--bingo-b); }
+.bingo-ball-i { --ball-color: var(--bingo-i); }
+.bingo-ball-n { --ball-color: var(--bingo-n); }
+.bingo-ball-g { --ball-color: var(--bingo-g); }
+.bingo-ball-o { --ball-color: var(--bingo-o); }
+
+.animate-ball-pop {
+  animation: ball-pop 0.4s ease-out forwards;
+}

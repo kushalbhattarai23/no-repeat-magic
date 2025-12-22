@@ -120,20 +120,6 @@ const BingoCardGenerator = () => {
       const cellOffsetX = startX + (cardWidth - gridWidth) / 2;
       const cellOffsetY = startY + 12;
 
-      // BINGO header row
-      const headers = ["B", "I", "N", "G", "O"];
-      pdf.setFontSize(12);
-      pdf.setFont("helvetica", "bold");
-      headers.forEach((letter, i) => {
-        const cellX = cellOffsetX + i * cellSize;
-        const cellY = cellOffsetY;
-        pdf.setFillColor(59, 130, 246);
-        pdf.setDrawColor(40, 100, 200);
-        pdf.rect(cellX, cellY, cellSize, headerHeight, "FD");
-        pdf.setTextColor(255, 255, 255);
-        pdf.text(letter, cellX + cellSize / 2, cellY + 7, { align: "center" });
-      });
-
       // Numbers grid
       pdf.setFont("helvetica", "normal");
       pdf.setFontSize(11);

@@ -77,8 +77,8 @@ const BingoCardGenerator = () => {
     const cardWidth = 85;
     const cardHeight = 85;
     const cellSize = 14;
-    const headerHeight = 10;
-    const gapX = 10;
+    const headerHeight = 5;
+    const gapX = 5;
     const gapY = 10;
     const cardsPerRow = 2;
     const cardsPerCol = 3;

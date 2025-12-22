@@ -100,10 +100,7 @@ const BingoCardGenerator = () => {
       const startX = gridStartX + col * (cardWidth + gapX);
       const startY = gridStartY + row * (cardHeight + gapY);
 
-      // Card title background
-      pdf.setFillColor(240, 240, 240);
-      pdf.rect(startX, startY, cardWidth, 10, "F");
-      
+    
       // Calculate cell offset to center grid within card
       const gridWidth = 5 * cellSize;
       const cellOffsetX = startX + (cardWidth - gridWidth) / 2;

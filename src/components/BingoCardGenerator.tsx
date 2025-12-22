@@ -73,7 +73,7 @@ const BingoCardGenerator = () => {
     }
 
     const pdf = new jsPDF("portrait", "mm", "a4");
-    const margin = 15;
+    const margin = 10;
     const cardWidth = 85;
     const cardHeight = 85;
     const cellSize = 14;

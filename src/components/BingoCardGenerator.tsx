@@ -73,15 +73,20 @@ const BingoCardGenerator = () => {
     }
 
     const pdf = new jsPDF("portrait", "mm", "a4");
-    const pageWidth = 210;
-    const pageHeight = 297;
-    const margin = 10;
-    const cardWidth = 90;
-    const cardHeight = 65;
-    const cellSize = 12;
+    const margin = 15;
+    const cardWidth = 85;
+    const cardHeight = 85;
+    const cellSize = 14;
+    const headerHeight = 10;
+    const gapX = 10;
+    const gapY = 10;
     const cardsPerRow = 2;
-    const cardsPerCol = 4;
+    const cardsPerCol = 3;
     const cardsPerPage = cardsPerRow * cardsPerCol;
+
+    // Calculate grid offset to center on page
+    const gridStartX = margin;
+    const gridStartY = margin;
 
     cards.forEach((card, cardIndex) => {
       if (cardIndex > 0 && cardIndex % cardsPerPage === 0) {
@@ -92,44 +97,63 @@ const BingoCardGenerator = () => {
       const col = pageCardIndex % cardsPerRow;
       const row = Math.floor(pageCardIndex / cardsPerRow);
 
-      const startX = margin + col * (cardWidth + 5);
-      const startY = margin + row * (cardHeight + 5);
+      const startX = gridStartX + col * (cardWidth + gapX);
+      const startY = gridStartY + row * (cardHeight + gapY);
 
       // Card border
-      pdf.setDrawColor(100, 100, 100);
-      pdf.setLineWidth(0.5);
+      pdf.setDrawColor(50, 50, 50);
+      pdf.setLineWidth(1);
       pdf.rect(startX, startY, cardWidth, cardHeight);
 
+      // Card title background
+      pdf.setFillColor(240, 240, 240);
+      pdf.rect(startX, startY, cardWidth, 10, "F");
+      
       // Card title
-      pdf.setFontSize(10);
+      pdf.setFontSize(12);
       pdf.setFont("helvetica", "bold");
-      pdf.text(`Card #${cardIndex + 1}`, startX + cardWidth / 2, startY + 6, { align: "center" });
+      pdf.setTextColor(0, 0, 0);
+      pdf.text(`BINGO Card #${cardIndex + 1}`, startX + cardWidth / 2, startY + 7, { align: "center" });
 
-      // BINGO header
+      // Calculate cell offset to center grid within card
+      const gridWidth = 5 * cellSize;
+      const cellOffsetX = startX + (cardWidth - gridWidth) / 2;
+      const cellOffsetY = startY + 12;
+
+      // BINGO header row
       const headers = ["B", "I", "N", "G", "O"];
-      pdf.setFontSize(10);
+      pdf.setFontSize(12);
       pdf.setFont("helvetica", "bold");
       headers.forEach((letter, i) => {
-        const cellX = startX + 15 + i * cellSize;
-        const cellY = startY + 10;
+        const cellX = cellOffsetX + i * cellSize;
+        const cellY = cellOffsetY;
         pdf.setFillColor(59, 130, 246);
-        pdf.rect(cellX, cellY, cellSize, 8, "F");
+        pdf.setDrawColor(40, 100, 200);
+        pdf.rect(cellX, cellY, cellSize, headerHeight, "FD");
         pdf.setTextColor(255, 255, 255);
-        pdf.text(letter, cellX + cellSize / 2, cellY + 6, { align: "center" });
+        pdf.text(letter, cellX + cellSize / 2, cellY + 7, { align: "center" });
       });
 
       // Numbers grid
       pdf.setFont("helvetica", "normal");
-      pdf.setFontSize(9);
+      pdf.setFontSize(11);
       pdf.setTextColor(0, 0, 0);
       card.forEach((rowNums, rowIdx) => {
         rowNums.forEach((num, colIdx) => {
-          const cellX = startX + 15 + colIdx * cellSize;
-          const cellY = startY + 18 + rowIdx * cellSize;
+          const cellX = cellOffsetX + colIdx * cellSize;
+          const cellY = cellOffsetY + headerHeight + rowIdx * cellSize;
           
-          pdf.setDrawColor(180, 180, 180);
-          pdf.rect(cellX, cellY, cellSize, cellSize);
-          pdf.text(String(num), cellX + cellSize / 2, cellY + 8, { align: "center" });
+          // Alternate background for readability
+          if ((rowIdx + colIdx) % 2 === 0) {
+            pdf.setFillColor(250, 250, 250);
+          } else {
+            pdf.setFillColor(235, 235, 235);
+          }
+          pdf.setDrawColor(150, 150, 150);
+          pdf.rect(cellX, cellY, cellSize, cellSize, "FD");
+          
+          pdf.setTextColor(0, 0, 0);
+          pdf.text(String(num), cellX + cellSize / 2, cellY + 9.5, { align: "center" });
         });
       });
     });

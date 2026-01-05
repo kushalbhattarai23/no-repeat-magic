@@ -2,7 +2,7 @@
 
 A web application for generating printable bingo cards and conducting raffle draws with animated ball displays.
 
-**Live Demo**: [https://no-repeat-magic.lovable.app](https://no-repeat-magic.lovable.app)
+**Live Demo**: Live App(https://bingo-card-generation.netlify.app/)
 
 ## Features
 

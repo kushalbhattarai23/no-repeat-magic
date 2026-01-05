@@ -106,10 +106,25 @@ const speakNumber = (num: number) => {
     setTimeout(() => {
       const nepaliText = numberToNepali(num);
       const nepaliUtterance = new SpeechSynthesisUtterance(nepaliText);
-      nepaliUtterance.lang = 'ne-NP';
-      nepaliUtterance.rate = 0.9;
+      
+      // Try Nepali first, fallback to Hindi which has better browser support
+      const voices = window.speechSynthesis.getVoices();
+      const nepaliVoice = voices.find(v => v.lang.startsWith('ne'));
+      const hindiVoice = voices.find(v => v.lang.startsWith('hi'));
+      
+      if (nepaliVoice) {
+        nepaliUtterance.voice = nepaliVoice;
+        nepaliUtterance.lang = nepaliVoice.lang;
+      } else if (hindiVoice) {
+        nepaliUtterance.voice = hindiVoice;
+        nepaliUtterance.lang = hindiVoice.lang;
+      } else {
+        nepaliUtterance.lang = 'hi-IN';
+      }
+      
+      nepaliUtterance.rate = 0.85;
       window.speechSynthesis.speak(nepaliUtterance);
-    }, 300);
+    }, 400);
   };
   
   window.speechSynthesis.speak(englishUtterance);

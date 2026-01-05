@@ -21,6 +21,100 @@ const getRandomColor = () => {
   return BALL_COLORS[Math.floor(Math.random() * BALL_COLORS.length)];
 };
 
+// English number words
+const ones = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 
+              'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 
+              'seventeen', 'eighteen', 'nineteen'];
+const tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+const numberToEnglish = (num: number): string => {
+  if (num < 20) return ones[num];
+  if (num < 100) {
+    return tens[Math.floor(num / 10)] + (num % 10 !== 0 ? ' ' + ones[num % 10] : '');
+  }
+  return num.toString();
+};
+
+// Nepali number words
+const nepaliOnes = ['', 'एक', 'दुई', 'तीन', 'चार', 'पाँच', 'छ', 'सात', 'आठ', 'नौ', 
+                    'दश', 'एघार', 'बाह्र', 'तेह्र', 'चौध', 'पन्ध्र', 'सोह्र', 
+                    'सत्र', 'अठार', 'उन्नाइस'];
+const nepaliTens = ['', '', 'बीस', 'तीस', 'चालीस', 'पचास', 'साठी', 'सत्तरी', 'अस्सी', 'नब्बे'];
+const nepaliTensOnes: { [key: number]: string[] } = {
+  20: ['बीस', 'एक्काइस', 'बाइस', 'तेइस', 'चौबीस', 'पच्चीस', 'छब्बीस', 'सत्ताइस', 'अठ्ठाइस', 'उनन्तीस'],
+  30: ['तीस', 'एकत्तीस', 'बत्तीस', 'तेत्तीस', 'चौंतीस', 'पैंतीस', 'छत्तीस', 'सैंतीस', 'अठतीस', 'उनन्चालीस'],
+  40: ['चालीस', 'एकचालीस', 'बयालीस', 'त्रिचालीस', 'चवालीस', 'पैंतालीस', 'छयालीस', 'सतचालीस', 'अठचालीस', 'उनन्चास'],
+  50: ['पचास', 'एकाउन्न', 'बाउन्न', 'त्रिपन्न', 'चउन्न', 'पचपन्न', 'छपन्न', 'सन्ताउन्न', 'अन्ठाउन्न', 'उनन्साठी'],
+  60: ['साठी', 'एकसट्ठी', 'बयसट्ठी', 'त्रिसट्ठी', 'चौंसट्ठी', 'पैंसट्ठी', 'छयसट्ठी', 'सतसट्ठी', 'अठसट्ठी', 'उनन्सत्तरी'],
+  70: ['सत्तरी', 'एकहत्तर', 'बहत्तर', 'त्रिहत्तर', 'चौहत्तर', 'पचहत्तर', 'छयहत्तर', 'सतहत्तर', 'अठहत्तर', 'उनासी'],
+  80: ['अस्सी', 'एकासी', 'बयासी', 'त्रियासी', 'चौरासी', 'पचासी', 'छयासी', 'सतासी', 'अठासी', 'उनान्नब्बे'],
+  90: ['नब्बे', 'एकानब्बे', 'बयानब्बे', 'त्रियानब्बे', 'चौरानब्बे', 'पन्चानब्बे', 'छयानब्बे', 'सन्तानब्बे', 'अन्ठानब्बे', 'उनान्सय'],
+};
+
+const numberToNepali = (num: number): string => {
+  if (num < 20) return nepaliOnes[num];
+  if (num < 100) {
+    const tensDigit = Math.floor(num / 10) * 10;
+    const onesDigit = num % 10;
+    return nepaliTensOnes[tensDigit]?.[onesDigit] || nepaliTens[Math.floor(num / 10)];
+  }
+  if (num === 100) return 'एक सय';
+  return num.toString();
+};
+
+// Play a chime sound using Web Audio API
+const playChimeSound = () => {
+  const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+  
+  const playNote = (frequency: number, startTime: number, duration: number) => {
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+    
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+    
+    oscillator.frequency.value = frequency;
+    oscillator.type = 'sine';
+    
+    gainNode.gain.setValueAtTime(0.3, startTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+    
+    oscillator.start(startTime);
+    oscillator.stop(startTime + duration);
+  };
+  
+  const now = audioContext.currentTime;
+  playNote(523.25, now, 0.15);        // C5
+  playNote(659.25, now + 0.1, 0.15);  // E5
+  playNote(783.99, now + 0.2, 0.3);   // G5
+};
+
+// Speak the number in English and Nepali
+const speakNumber = (num: number) => {
+  if (!('speechSynthesis' in window)) return;
+  
+  window.speechSynthesis.cancel();
+  
+  // Speak in English
+  const englishText = numberToEnglish(num);
+  const englishUtterance = new SpeechSynthesisUtterance(englishText);
+  englishUtterance.lang = 'en-US';
+  englishUtterance.rate = 0.9;
+  
+  // Speak in Nepali after English
+  englishUtterance.onend = () => {
+    setTimeout(() => {
+      const nepaliText = numberToNepali(num);
+      const nepaliUtterance = new SpeechSynthesisUtterance(nepaliText);
+      nepaliUtterance.lang = 'ne-NP';
+      nepaliUtterance.rate = 0.9;
+      window.speechSynthesis.speak(nepaliUtterance);
+    }, 300);
+  };
+  
+  window.speechSynthesis.speak(englishUtterance);
+};
+
 type DrawnNumber = {
   value: number;
   color: string;
@@ -69,6 +163,10 @@ const RandomNumberGenerator = () => {
 
     setCurrentNumber(newDrawn);
     setDrawnNumbers((prev) => [newDrawn, ...prev]);
+    
+    // Play sound and speak the number
+    playChimeSound();
+    setTimeout(() => speakNumber(newNumber), 500);
   }, [min, max, drawnNumbers, totalPossible]);
 
   const handleReset = () => {
